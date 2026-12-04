@@ -5,10 +5,6 @@ type StatsInput = Pick<
   "status" | "created_at" | "response_deadline" | "fit_score"
 >;
 
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
@@ -81,5 +77,3 @@ export function summarizeOpportunities(
     funnel,
   };
 }
-
-export { startOfDay };

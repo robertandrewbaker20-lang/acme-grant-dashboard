@@ -532,8 +532,3 @@ export function assessEligibility(detail: OpportunityDetail): EligibilityAssessm
     blockers,
   };
 }
-
-/** @deprecated Use assessEligibility for structured results. */
-export function eligibilityStatus(detail: OpportunityDetail): string {
-  return assessEligibility(detail).headline;
-}
