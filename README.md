@@ -1,5 +1,9 @@
 # Acme Grant Dashboard
 
+[![CI](https://github.com/robertandrewbaker20-lang/acme-grant-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/robertandrewbaker20-lang/acme-grant-dashboard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/robertandrewbaker20-lang/acme-grant-dashboard/blob/main/LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-live-0ea5e9)](https://acme-grant-dashboard.vercel.app)
+
 A small dashboard for sorting grant notices. It is a portfolio piece built around a fictional nonprofit, Acme Community Fund. The people, organizations, and dollar amounts in the sample are made up.
 
 ## The problem
@@ -31,6 +35,12 @@ flowchart LR
 ```
 
 The local score is a keyword check: workforce, cybersecurity, STEM, and program management raise it; janitorial work, construction, and invitation-only language lower it. Filters use that score, the deadline, and the text of the notice. A stored score, when one exists, is blended with the keyword score for sorting.
+
+## Decisions
+
+- No environment variables means sample data. The app uses a database only when both Supabase settings and a dashboard password are set, and preview deploys stay on the sample even if those settings are still present.
+- The list starts with two filters on: mission focus, and open solicitations. A janitorial contract and an invitation-only round stay off the board. The counts above the list still include every sample notice.
+- Each sample notice stores a fit score. Sorting mixes that score with a keyword check (workforce, cybersecurity, and STEM raise it; janitorial and invitation-only language lower it).
 
 ## Stack
 
@@ -80,6 +90,7 @@ Useful checks:
 ```bash
 npm test
 npm run lint
+npm run typecheck
 npm run build
 ```
 
@@ -94,6 +105,6 @@ npm run db:seed
 
 A live scan also needs `SAM_GOV_API_KEY` and `XAI_API_KEY`. Without them the Scan button explains that it cannot run. Vercel preview deployments ignore live credentials and keep showing the sample.
 
-## Credit
+## Built with AI
 
-Built with AI coding tools (Cursor). Reviewed and tested by Robert Baker.
+Built with AI coding tools (Cursor cloud agents), reviewed by Robert.
