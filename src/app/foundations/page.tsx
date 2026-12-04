@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function FoundationsPage() {
   return (
-    <AppShell activeNav="foundations">
+    <AppShell>
       <main className="flex-1 overflow-auto">
         <header className="border-b border-[var(--border)] bg-[var(--surface)]">
           <div className="px-4 py-4 sm:px-6 sm:py-5 lg:px-8">

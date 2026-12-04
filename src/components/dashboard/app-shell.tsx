@@ -1,13 +1,7 @@
 import { readAppConfig } from "@/lib/env";
 import { AppShellClient } from "./app-shell-client";
 
-export function AppShell({
-  children,
-}: {
-  children: React.ReactNode;
-  /** @deprecated path-based active state is used instead */
-  activeNav?: string;
-}) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const config = readAppConfig();
 
   return (

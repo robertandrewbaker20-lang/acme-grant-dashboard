@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <AppShell activeNav="dashboard">
+    <AppShell>
       <main className="flex-1 overflow-auto">
         <DashboardHeader />
 
