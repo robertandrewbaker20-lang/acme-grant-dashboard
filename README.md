@@ -107,4 +107,4 @@ A live scan also needs `SAM_GOV_API_KEY` and `XAI_API_KEY`. Without them the Sca
 
 ## Built with AI
 
-Built with AI coding tools (Cursor cloud agents), reviewed by Robert.
+Built with AI coding tools (Cursor cloud agents), reviewed by Robert Baker.
