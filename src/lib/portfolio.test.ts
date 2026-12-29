@@ -7,8 +7,14 @@ import {
   getSortedOpportunities,
 } from "./family-foundations";
 import { applyDashboardFilters, DEFAULT_FILTERS } from "./opportunity-filters";
-import { getDeadlineUrgency } from "./opportunity-ui";
 import {
+  formatShortDate,
+  formatUtcDateTime,
+  getDeadlineUrgency,
+  isSampleExternalUrl,
+} from "./opportunity-ui";
+import {
+  buildGrantReport,
   daysUntil,
   partitionReportOpportunities,
   type ReportOpportunity,
@@ -153,6 +159,35 @@ describe("deadline labels", () => {
     ).toBe("soon");
     expect(daysUntil("2026-12-04T17:00:00.000Z", NOW)).toBe(10);
   });
+
+  it("uses the same UTC calendar day in UTC and America/Chicago", () => {
+    const lateUtcEvening = new Date("2026-12-29T05:08:00.000Z");
+    const municipalDeadline = "2027-01-10T17:00:00.000Z";
+
+    expect(formatShortDate(municipalDeadline)).toBe("Jan 10, 2027");
+    expect(getDeadlineUrgency(municipalDeadline, lateUtcEvening).label).toBe(
+      "12d left",
+    );
+    expect(daysUntil(municipalDeadline, lateUtcEvening)).toBe(12);
+    expect(formatUtcDateTime(lateUtcEvening.toISOString())).toBe(
+      "December 29, 2026 at 5:08 AM UTC",
+    );
+  });
+
+  it("builds sample deadlines on the UTC calendar day", () => {
+    const now = new Date("2026-12-29T05:08:00.000Z");
+    const records = buildSampleRecords(now);
+    const municipal = records.find((record) =>
+      record.opportunity.title.includes("Municipal Utility"),
+    );
+    expect(municipal?.opportunity.response_deadline).toBe(
+      "2027-01-10T17:00:00.000Z",
+    );
+    expect(
+      getDeadlineUrgency(municipal?.opportunity.response_deadline ?? null, now)
+        .label,
+    ).toBe("12d left");
+  });
 });
 
 describe("report partition", () => {
@@ -207,6 +242,34 @@ describe("foundations catalog", () => {
     expect(watchIndex).toBeGreaterThan(openIndex);
     expect(getOpenOpportunityCount()).toBeGreaterThan(0);
     expect(getInvitationRequiredCount()).toBeGreaterThan(0);
+  });
+});
+
+describe("demo sample links and report sources", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("treats example.com notice URLs as sample placeholders", () => {
+    expect(isSampleExternalUrl("https://example.com/notices/sample-dol-2041")).toBe(
+      true,
+    );
+    expect(isSampleExternalUrl("https://www.grants.gov/search-results-detail/1")).toBe(
+      false,
+    );
+  });
+
+  it("labels report sources as sample data in demo mode", async () => {
+    vi.stubEnv("SUPABASE_URL", "");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("DATA_MODE", "");
+    vi.stubEnv("VERCEL_ENV", "");
+    const report = await buildGrantReport();
+    expect(report.sites[0]).toMatchObject({
+      name: "Grants.gov",
+      status: "sample data",
+    });
+    expect(report.recommended[0]?.samUrl).toContain("example.com");
   });
 });
 

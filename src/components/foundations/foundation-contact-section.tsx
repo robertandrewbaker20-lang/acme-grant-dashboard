@@ -1,5 +1,6 @@
 import { ExternalLink, Globe, Mail, Phone, User } from "lucide-react";
 import type { FoundationContact } from "@/lib/family-foundations";
+import { isSampleExternalUrl } from "@/lib/opportunity-ui";
 
 export function FoundationContactSection({
   contact,
@@ -40,18 +41,24 @@ export function FoundationContactSection({
       )}
 
       <div className="mt-2 flex flex-col gap-1.5 text-xs">
-        {site && (
-          <a
-            href={site}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline"
-          >
-            <Globe className="h-3 w-3 shrink-0" />
-            {site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
-          </a>
-        )}
+        {site &&
+          (isSampleExternalUrl(site) ? (
+            <span className="inline-flex items-center gap-1.5 text-slate-600">
+              <Globe className="h-3 w-3 shrink-0" />
+              {site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+            </span>
+          ) : (
+            <a
+              href={site}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline"
+            >
+              <Globe className="h-3 w-3 shrink-0" />
+              {site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+              <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+            </a>
+          ))}
         {email && (
           <a
             href={`mailto:${email}`}

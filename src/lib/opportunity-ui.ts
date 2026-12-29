@@ -47,6 +47,28 @@ export function sourceBadge(source: string | null | undefined) {
   };
 }
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Midnight UTC for the UTC calendar day of `value`. */
+export function utcCalendarDay(value: Date): number {
+  return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
+}
+
+/** Whole UTC calendar days from `from` to `to`. */
+export function calendarDaysBetween(from: Date, to: Date): number {
+  return Math.round((utcCalendarDay(to) - utcCalendarDay(from)) / MS_PER_DAY);
+}
+
+export function isSampleExternalUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "example.com" || host.endsWith(".example.com");
+  } catch {
+    return false;
+  }
+}
+
 export function getDeadlineUrgency(
   deadline: string | null,
   today = new Date(),
@@ -74,10 +96,7 @@ export function getDeadlineUrgency(
     };
   }
 
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const end = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
-  const msPerDay = 24 * 60 * 60 * 1000;
-  const days = Math.ceil((end.getTime() - start.getTime()) / msPerDay);
+  const days = calendarDaysBetween(today, parsed);
 
   if (days < 0) {
     return {
@@ -276,11 +295,24 @@ export function truncateText(text: string | null | undefined, max = 140): string
 
 export function formatShortDate(date: string | null) {
   if (!date) return "TBD";
-  return new Date(date).toLocaleDateString("en-US", {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "TBD";
+  return parsed.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   });
+}
+
+export function formatUtcDateTime(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return `${parsed.toLocaleString("en-US", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "UTC",
+  })} UTC`;
 }
 
 export const STATUS_LABELS: Record<OpportunityStatus, string> = {

@@ -22,6 +22,7 @@ import type { OpportunityDetail } from "@/lib/opportunity-details";
 import {
   formatShortDate,
   getDeadlineUrgency,
+  isSampleExternalUrl,
   RECOMMENDATION_LABELS,
   resolveMatchScoreState,
   sourceBadge,
@@ -218,17 +219,22 @@ export function GrantDetailView({ detail }: { detail: OpportunityDetail }) {
                   ))}
                 </ul>
               )}
-              {opportunity.sam_url && (
-                <a
-                  href={opportunity.sam_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-500"
-                >
-                  Official notice
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
+              {opportunity.sam_url &&
+                (isSampleExternalUrl(opportunity.sam_url) ? (
+                  <p className="max-w-xs text-right text-xs text-slate-400">
+                    Sample notice (no external link)
+                  </p>
+                ) : (
+                  <a
+                    href={opportunity.sam_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-500"
+                  >
+                    Official notice
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                ))}
             </div>
           </div>
         </div>
@@ -627,17 +633,22 @@ export function GrantDetailView({ detail }: { detail: OpportunityDetail }) {
               <ThumbsDown className="h-4 w-4" />
               Pass / archive
             </button>
-            {opportunity.sam_url && (
-              <a
-                href={opportunity.sam_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
-              >
-                Open official
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            )}
+            {opportunity.sam_url &&
+              (isSampleExternalUrl(opportunity.sam_url) ? (
+                <p className="text-sm text-slate-500">
+                  Sample notice (no external link)
+                </p>
+              ) : (
+                <a
+                  href={opportunity.sam_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+                >
+                  Open official
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              ))}
           </div>
         </div>
       </div>

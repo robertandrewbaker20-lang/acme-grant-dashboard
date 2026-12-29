@@ -7,7 +7,11 @@ import {
   scoreOutOfTen,
   type ReportOpportunity,
 } from "@/lib/report";
-import { formatShortDate } from "@/lib/opportunity-ui";
+import {
+  formatShortDate,
+  formatUtcDateTime,
+  isSampleExternalUrl,
+} from "@/lib/opportunity-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -55,16 +59,19 @@ function OpportunityBlock({
             {item.daysLeft !== null && item.daysLeft >= 0 && (
               <span>{item.daysLeft} days left</span>
             )}
-            {item.samUrl && (
-              <a
-                href={item.samUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-teal-700 underline-offset-2 hover:underline print:hidden"
-              >
-                Official notice
-              </a>
-            )}
+            {item.samUrl &&
+              (isSampleExternalUrl(item.samUrl) ? (
+                <span className="print:hidden">Sample notice (no external link)</span>
+              ) : (
+                <a
+                  href={item.samUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-teal-700 underline-offset-2 hover:underline print:hidden"
+                >
+                  Official notice
+                </a>
+              ))}
           </div>
         </div>
         <ScorePill score={item.fitScore} recommendation={item.recommendation} />
@@ -110,10 +117,7 @@ function OpportunityBlock({
 
 export default async function ReportPage() {
   const report = await buildGrantReport();
-  const generatedLabel = new Date(report.generatedAt).toLocaleString("en-US", {
-    dateStyle: "long",
-    timeStyle: "short",
-  });
+  const generatedLabel = formatUtcDateTime(report.generatedAt);
 
   return (
     <AppShell>
@@ -214,7 +218,7 @@ export default async function ReportPage() {
               <ul className="mt-3 space-y-1 text-xs text-slate-500">
                 {report.sites.map((site) => (
                   <li key={site.name}>
-                    {site.name} · {site.status.replace("_", " ")}
+                    {site.name} · {site.status.replaceAll("_", " ")}
                   </li>
                 ))}
               </ul>

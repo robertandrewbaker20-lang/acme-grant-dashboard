@@ -47,10 +47,17 @@ export interface SampleRecord {
 }
 
 function shift(now: Date, days: number): string {
-  const next = new Date(now);
-  next.setDate(next.getDate() + days);
-  next.setHours(17, 0, 0, 0);
-  return next.toISOString();
+  return new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + days,
+      17,
+      0,
+      0,
+      0,
+    ),
+  ).toISOString();
 }
 
 export function getSampleNotices(): SampleNotice[] {
