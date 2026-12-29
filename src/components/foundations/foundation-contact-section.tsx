@@ -45,7 +45,7 @@ export function FoundationContactSection({
           (isSampleExternalUrl(site) ? (
             <span className="inline-flex items-center gap-1.5 text-slate-600">
               <Globe className="h-3 w-3 shrink-0" />
-              Sample notice (no external link)
+              {site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
             </span>
           ) : (
             <a
