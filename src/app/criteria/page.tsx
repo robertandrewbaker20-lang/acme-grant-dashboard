@@ -23,9 +23,9 @@ export default async function CriteriaPage() {
               Profiles, websites & domains
             </h1>
             <p className="mt-1 max-w-3xl text-sm text-slate-500">
-              Three boxes: the sample profile, websites, and topic areas. Edits
-              save on this machine when the filesystem is writable. A live scan
-              uses them only after API keys are set.
+              Three boxes: the sample profile, websites, and topic areas. You
+              can review and edit them here. Live scanning is disabled in this
+              sample demo.
             </p>
           </div>
         </header>

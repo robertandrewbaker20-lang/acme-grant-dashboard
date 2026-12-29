@@ -10,6 +10,7 @@ import {
   getFoundationById,
   type FoundationOpportunity,
 } from "@/lib/family-foundations";
+import { isSampleExternalUrl } from "@/lib/opportunity-ui";
 
 const STATUS_STYLES = {
   open: "bg-emerald-50 text-emerald-800 ring-emerald-200",
@@ -117,17 +118,22 @@ export function FoundationOpportunityCard({
         />
       </div>
 
-      {opportunity.url && (
-        <a
-          href={opportunity.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-900"
-        >
-          View opportunity
-          <ExternalLink className="h-4 w-4" />
-        </a>
-      )}
+      {opportunity.url &&
+        (isSampleExternalUrl(opportunity.url) ? (
+          <p className="mt-4 text-sm text-slate-500">
+            Sample notice (no external link)
+          </p>
+        ) : (
+          <a
+            href={opportunity.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-900"
+          >
+            View opportunity
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        ))}
     </article>
   );
 }

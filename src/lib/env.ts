@@ -103,7 +103,7 @@ export function assertLiveDatabase(): void {
   if (!config.ok) throw new ConfigError(config.message);
   if (config.mode !== "database") {
     throw new ConfigError(
-      "This deployment is showing sample data. A live scan needs a database and API keys, and it does not run on Vercel preview deployments.",
+      "Live scanning is disabled in this sample demo.",
     );
   }
 }

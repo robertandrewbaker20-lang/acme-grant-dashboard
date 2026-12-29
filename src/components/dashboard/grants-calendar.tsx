@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { calendarDaysBetween } from "@/lib/opportunity-ui";
 import type { OpportunityWithScore } from "@/lib/types";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
@@ -17,34 +18,38 @@ type CalendarEvent = {
   status: string;
 };
 
+function utcDate(year: number, month: number, day: number) {
+  return new Date(Date.UTC(year, month, day));
+}
+
 function startOfMonth(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
+  return utcDate(date.getUTCFullYear(), date.getUTCMonth(), 1);
 }
 
 function addMonths(date: Date, delta: number) {
-  return new Date(date.getFullYear(), date.getMonth() + delta, 1);
+  return utcDate(date.getUTCFullYear(), date.getUTCMonth() + delta, 1);
 }
 
 function sameDay(a: Date, b: Date) {
   return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
+    a.getUTCFullYear() === b.getUTCFullYear() &&
+    a.getUTCMonth() === b.getUTCMonth() &&
+    a.getUTCDate() === b.getUTCDate()
   );
 }
 
 function toDateKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 }
 
 function parseDeadline(deadline: string) {
   const parsed = new Date(deadline);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  if (Number.isNaN(parsed.getTime())) return null;
+  return utcDate(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate());
 }
 
 function urgencyClasses(deadline: Date, today: Date) {
-  const msPerDay = 24 * 60 * 60 * 1000;
-  const days = Math.ceil((deadline.getTime() - today.getTime()) / msPerDay);
+  const days = calendarDaysBetween(today, deadline);
 
   if (days < 0) return "bg-red-100 text-red-800 border-red-200";
   if (days <= 7) return "bg-amber-100 text-amber-800 border-amber-200";
@@ -53,8 +58,7 @@ function urgencyClasses(deadline: Date, today: Date) {
 }
 
 function urgencyLabel(deadline: Date, today: Date) {
-  const msPerDay = 24 * 60 * 60 * 1000;
-  const days = Math.ceil((deadline.getTime() - today.getTime()) / msPerDay);
+  const days = calendarDaysBetween(today, deadline);
 
   if (days < 0) return `${Math.abs(days)}d overdue`;
   if (days === 0) return "Due today";
@@ -74,7 +78,7 @@ export function GrantsCalendar({
 }) {
   const today = useMemo(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return utcDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   }, []);
 
   const [cursor, setCursor] = useState(() => startOfMonth(today));
@@ -116,19 +120,25 @@ export function GrantsCalendar({
   const monthLabel = cursor.toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
   });
 
   const calendarDays = useMemo(() => {
     const first = startOfMonth(cursor);
-    const startOffset = first.getDay();
-    const gridStart = new Date(first);
-    gridStart.setDate(first.getDate() - startOffset);
+    const startOffset = first.getUTCDay();
+    const gridStart = utcDate(
+      first.getUTCFullYear(),
+      first.getUTCMonth(),
+      first.getUTCDate() - startOffset,
+    );
 
-    return Array.from({ length: 42 }, (_, index) => {
-      const date = new Date(gridStart);
-      date.setDate(gridStart.getDate() + index);
-      return date;
-    });
+    return Array.from({ length: 42 }, (_, index) =>
+      utcDate(
+        gridStart.getUTCFullYear(),
+        gridStart.getUTCMonth(),
+        gridStart.getUTCDate() + index,
+      ),
+    );
   }, [cursor]);
 
   const selectedEvents = useMemo(() => {
@@ -137,8 +147,11 @@ export function GrantsCalendar({
   }, [eventsByDay, selectedDay]);
 
   const upcoming = useMemo(() => {
-    const horizon = new Date(today);
-    horizon.setDate(horizon.getDate() + 30);
+    const horizon = utcDate(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() + 30,
+    );
     return events.filter((event) => {
       const deadline = parseDeadline(event.deadline);
       if (!deadline) return false;
@@ -203,7 +216,7 @@ export function GrantsCalendar({
 
           <div className="grid grid-cols-7 gap-1">
             {calendarDays.map((date) => {
-              const inMonth = date.getMonth() === cursor.getMonth();
+              const inMonth = date.getUTCMonth() === cursor.getUTCMonth();
               const key = toDateKey(date);
               const dayEvents = eventsByDay.get(key) ?? [];
               const isToday = sameDay(date, today);
@@ -230,7 +243,7 @@ export function GrantsCalendar({
                             : "text-slate-300"
                       }`}
                     >
-                      {date.getDate()}
+                      {date.getUTCDate()}
                     </span>
                     {dayEvents.length > 0 && (
                       <span className="rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
@@ -269,6 +282,7 @@ export function GrantsCalendar({
                     weekday: "long",
                     month: "long",
                     day: "numeric",
+                    timeZone: "UTC",
                   })
                 : "Select a day"}
             </h3>
@@ -342,6 +356,7 @@ export function GrantsCalendar({
                             {deadline.toLocaleDateString("en-US", {
                               month: "short",
                               day: "numeric",
+                              timeZone: "UTC",
                             })}
                             {" · "}
                             {event.agency ?? "Unknown agency"}

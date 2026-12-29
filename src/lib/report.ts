@@ -1,5 +1,6 @@
 import { ORG_PROFILE_SHORT, GRANT_CHECKER_SITES, SEARCH_KEYWORDS } from "./constants";
 import { readAppConfig } from "./env";
+import { calendarDaysBetween } from "./opportunity-ui";
 import { buildSampleRecords } from "./sample-data";
 import { createServerClient } from "./supabase/server";
 import type { Evaluation, Recommendation } from "./types";
@@ -41,10 +42,7 @@ export function daysUntil(deadline: string | null, now = new Date()): number | n
   if (!deadline) return null;
   const end = new Date(deadline);
   if (Number.isNaN(end.getTime())) return null;
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  end.setHours(0, 0, 0, 0);
-  return Math.ceil((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000));
+  return calendarDaysBetween(now, end);
 }
 
 export function partitionReportOpportunities(mapped: ReportOpportunity[]): {
@@ -133,6 +131,10 @@ export async function buildGrantReport(): Promise<GrantReportData> {
   const config = readAppConfig();
   if (!config.ok) throw new Error(config.message);
   if (config.mode === "demo") {
+    empty.sites = empty.sites.map((site) => ({
+      ...site,
+      status: "sample data",
+    }));
     return finishReport(
       empty,
       buildSampleRecords().map(({ opportunity, evaluation }) => ({

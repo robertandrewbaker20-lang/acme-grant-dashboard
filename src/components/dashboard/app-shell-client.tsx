@@ -165,8 +165,7 @@ export function AppShellClient({
             <div className="border-b border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-950 sm:px-6">
               Showing fictional sample data for Acme Community Fund. People, organizations,
               and amounts on this site are made up. A reload resets any pipeline edits.
-              Live scanning stays off until a database and API keys are configured outside
-              of a preview deployment.
+              Live scanning is disabled in this sample demo.
             </div>
           )}
 
